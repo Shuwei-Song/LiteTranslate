@@ -25,10 +25,15 @@ import ServiceManagement
     menu.delegate = self
     status.menu = menu
     icon()
-    if !prefs.bool(forKey: "initialized") {
-      prefs.set(true, forKey: "initialized")
-      if SMAppService.mainApp.status == .notRegistered { try? SMAppService.mainApp.register() }
-      settings.show(SMAppService.mainApp.status == .enabled ? "" : "登录启动尚未生效，请通过菜单栏检查系统登录项。")
+    if !prefs.bool(forKey: "loginConfigured") {
+      prefs.set(true, forKey: "loginConfigured")
+      do {
+        let service = SMAppService.mainApp
+        if service.status == .notRegistered || service.status == .notFound {
+          try service.register()
+        }
+        settings.show(service.status == .enabled ? "" : "登录启动尚未生效，请通过菜单栏检查系统登录项。")
+      } catch { settings.show("未能注册登录项：" + error.localizedDescription) }
     } else if !AXIsProcessTrusted() {
       settings.show()
     }
