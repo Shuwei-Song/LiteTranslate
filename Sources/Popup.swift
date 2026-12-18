@@ -98,7 +98,15 @@ final class TopView: NSView { override var isFlipped: Bool { true } }
     effect.material = .popover
     effect.state = .active
     effect.wantsLayer = true
-    effect.layer?.cornerRadius = 14
+    // The behind-window blur is composited separately from the view's content layer.
+    let radius: CGFloat = 14
+    effect.blendingMode = .behindWindow
+    effect.maskImage = NSImage(size: effect.bounds.size, flipped: false) { bounds in
+      NSColor.black.setFill()
+      NSBezierPath(roundedRect: bounds, xRadius: radius, yRadius: radius).fill()
+      return true
+    }
+    effect.layer?.cornerRadius = radius
     effect.layer?.masksToBounds = true
     let scroll = NSScrollView(frame: NSRect(x: 0, y: 9, width: width, height: height - 48))
     scroll.drawsBackground = false
@@ -126,6 +134,7 @@ final class TopView: NSView { override var isFlipped: Bool { true } }
       p.y - height - 14 >= area.minY ? p.y - height - 14 : min(area.maxY - height, p.y + 18)
     panel.setFrame(NSRect(x: x, y: originY, width: width, height: height), display: false)
     panel.contentView = effect
+    panel.invalidateShadow()
     panel.orderFrontRegardless()
   }
   @objc func openSource() {

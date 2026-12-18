@@ -22,6 +22,28 @@ import AppKit
       ] {
         popup.show(card, at: point)
         let size = popup.panel.frame.size
+        guard let effect = popup.panel.contentView as? NSVisualEffectView,
+          let mask = effect.maskImage
+        else { fatalError("Missing backdrop mask") }
+        precondition(mask.size == size && !popup.panel.isOpaque)
+        for background in [NSColor.white, NSColor.black] {
+          let image = NSImage(size: size, flipped: false) { rect in
+            background.setFill()
+            rect.fill()
+            mask.draw(in: rect)
+            return true
+          }
+          let bitmap = NSBitmapImageRep(data: image.tiffRepresentation!)!
+          let w = bitmap.pixelsWide
+          let h = bitmap.pixelsHigh
+          for (x, y) in [(0, 0), (0, h - 1), (w - 1, 0), (w - 1, h - 1)] {
+            let color = bitmap.colorAt(x: x, y: y)!.usingColorSpace(.deviceGray)!
+            precondition(abs(color.whiteComponent - background.whiteComponent) < 0.01)
+          }
+          precondition(
+            bitmap.colorAt(x: w / 2, y: h / 2)!.usingColorSpace(.deviceGray)!.whiteComponent < 0.01
+          )
+        }
         let scroll = popup.panel.contentView!.subviews.compactMap { $0 as? NSScrollView }.first!
         let doc = scroll.documentView!
         let labels = doc.subviews.compactMap { $0 as? NSTextField }
