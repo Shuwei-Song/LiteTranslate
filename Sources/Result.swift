@@ -15,13 +15,13 @@ struct ResultCard {
       if !rows.isEmpty && (!phrase || rows.contains(where: { !$0.meanings.isEmpty })) {
         var provider = "Wiktionary"
         var supplement = ""
-        if !rows.contains(where: { !$0.meanings.isEmpty }) || rows.contains(where: { !$0.root.isEmpty && $0.meanings.isEmpty }) {
-        if
-          let (extra, origin) = try? await Translate.run(word)
+        if !rows.contains(where: { !$0.meanings.isEmpty })
+          || rows.contains(where: { !$0.root.isEmpty && $0.meanings.isEmpty })
         {
-          provider += " + " + origin
-          supplement = extra
-        }
+          if let (extra, origin) = try? await Translate.run(word) {
+            provider += " + " + origin
+            supplement = extra
+          }
         }
         let filtered = rows.filter { !$0.meanings.isEmpty || !$0.root.isEmpty }
         if !filtered.isEmpty { rows = filtered }

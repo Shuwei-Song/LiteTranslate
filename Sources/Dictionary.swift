@@ -96,7 +96,7 @@ enum Wiki {
       word.replacingOccurrences(of: " ", with: "_"))
   }
   static func lookup(_ word: String, roots: Bool = true) async -> [Sense] {
-    let key = "v2:" + word
+    let key = "v3:" + word
     let cache = !word.contains(" ")
     if cache, let data = await WordCache.shared.get(key),
       let rows = try? JSONDecoder().decode([Sense].self, from: data)
@@ -113,7 +113,10 @@ enum Wiki {
         let base = await lookup(root, roots: false)
         for i in rows.indices where rows[i].root == root {
           let meanings = base.filter { $0.pos == rows[i].pos }.flatMap(\.meanings)
-          if !meanings.isEmpty { rows[i].meanings = Array(meanings.prefix(5)) }
+          var seen = Set<String>()
+          if !meanings.isEmpty {
+            rows[i].meanings = Array(meanings.filter { seen.insert($0).inserted }.prefix(5))
+          }
         }
       }
     }
