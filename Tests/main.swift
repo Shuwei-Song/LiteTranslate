@@ -17,6 +17,14 @@ func testText() throws {
   let result = try s.restore(s.text)
   precondition(result == raw)
   precondition(Selection("take advantage of")?.query != nil)
+  precondition(Selection("api_key=example-test-value") == nil)
+  precondition(
+    Selection("Use this token: example-test-value now")?.text.contains("example-test-value")
+      == false)
+  precondition(Selection("one two three four five six")?.query == nil)
+  precondition(Selection("A short paragraph.\n\nAnother one.")?.text.contains("\n\n") == true)
+  precondition(Selection("纯简体中文") == nil)
+  precondition((try? s.restore("lost markers")) == nil)
   print("Text OK")
 }
 try testText()
