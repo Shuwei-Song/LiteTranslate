@@ -87,9 +87,11 @@ import ServiceManagement
     refresh()
     region.stringValue = UserDefaults.standard.string(forKey: "region") ?? ""
     key.stringValue = ""
-    key.placeholderString = Vault.read().isEmpty ? "Azure Translator API Key" : "已存入钥匙串，留空保留"
+    key.placeholderString = "Azure API Key（留空保留原密钥）"
     offline.state = UserDefaults.standard.bool(forKey: "offline") ? .on : .off
-    info.stringValue = message.isEmpty ? "在「隐私与安全性 → 辅助功能」允许轻译后，重新启动应用。" : message
+    info.stringValue = message.isEmpty
+      ? (AXIsProcessTrusted() ? "辅助功能已允许。密钥保存在本机钥匙串中。" : "在「隐私与安全性 → 辅助功能」允许轻译后，重新启动应用。")
+      : message
     window.makeKeyAndOrderFront(nil)
     NSApp.activate(ignoringOtherApps: true)
   }
