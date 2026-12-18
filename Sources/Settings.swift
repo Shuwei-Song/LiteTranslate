@@ -1,8 +1,32 @@
 import AppKit
 import ServiceManagement
 
+// An accessory app has no Edit menu to dispatch standard field-editor shortcuts.
+@MainActor final class SettingsWindow: NSWindow {
+  var pasteboard: NSPasteboard = .general
+  override func performKeyEquivalent(with event: NSEvent) -> Bool {
+    let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
+    guard flags == .command, let editor = firstResponder as? NSTextView, editor.isFieldEditor else {
+      return super.performKeyEquivalent(with: event)
+    }
+    switch event.charactersIgnoringModifiers?.lowercased() {
+    case "v":
+      if let text = pasteboard.string(forType: .string) {
+        editor.insertText(text.trimmed, replacementRange: editor.selectedRange())
+      } else {
+        NSSound.beep()
+      }
+    case "a": editor.selectAll(nil)
+    case "c": editor.copy(nil)
+    case "x": editor.cut(nil)
+    default: return super.performKeyEquivalent(with: event)
+    }
+    return true
+  }
+}
+
 @MainActor final class Settings: NSObject {
-  let window = NSWindow(
+  let window = SettingsWindow(
     contentRect: NSRect(x: 0, y: 0, width: 448, height: 358), styleMask: [.titled, .closable],
     backing: .buffered, defer: false)
   let key = NSSecureTextField(), region = NSTextField()
@@ -33,7 +57,8 @@ import ServiceManagement
     key.placeholderString = "Azure Translator API Key"
     region.placeholderString = "例如 eastasia，全球资源可留空"
     put(NSTextField(labelWithString: "密钥"), 24, 207, 68)
-    put(key, 92, 210, 330)
+    put(key, 92, 210, 258)
+    put(NSButton(title: "粘贴", target: self, action: #selector(pasteKey)), 352, 206, 76, 34)
     put(NSTextField(labelWithString: "区域"), 24, 169, 68)
     put(region, 92, 172, 330)
     offline.target = self
@@ -67,6 +92,20 @@ import ServiceManagement
     info.stringValue = message.isEmpty ? "在「隐私与安全性 → 辅助功能」允许轻译后，重新启动应用。" : message
     window.makeKeyAndOrderFront(nil)
     NSApp.activate(ignoringOtherApps: true)
+  }
+  @objc func pasteKey() {
+    guard let text = window.pasteboard.string(forType: .string)?.trimmed, !text.isEmpty else {
+      info.stringValue = "没有读到文本，请从 Azure 重新复制密钥。"
+      return
+    }
+    window.makeFirstResponder(key)
+    key.selectText(nil)
+    if let editor = key.currentEditor() {
+      editor.insertText(text)
+    } else {
+      key.stringValue = text
+    }
+    info.stringValue = "已粘贴密钥，请确认区域并测试连接。"
   }
   @objc func permission() {
     _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
