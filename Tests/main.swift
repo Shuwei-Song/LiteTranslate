@@ -20,3 +20,30 @@ func testText() throws {
   print("Text OK")
 }
 try testText()
+
+let example = """
+  ==English==
+  ===Pronunciation===
+  * {{IPA|en|/test/|a=US}}
+  ===Noun===
+  *: Mandarin: {{t+|cmn|測試}}
+  ==French==
+  ===Verb===
+  """
+let entry = Wiki.parse(example)
+precondition(entry.count == 1 && entry[0].meanings == ["测试"] && entry[0].ipa == "/test/")
+print("Dictionary OK")
+if CommandLine.arguments.contains("--live") {
+  for word in ["record", "went", "studies", "running", "take advantage of"] {
+    let rows = await Wiki.lookup(word)
+    print(word, rows.map { [$0.label, $0.ipa, $0.audio] })
+    if word == "record" {
+      for file in Set(rows.map(\.audio)).filter({ !$0.isEmpty }) {
+        print(file, try await Wiki.recording(file, cache: false).count)
+      }
+    }
+  }
+  if #available(macOS 26, *) {
+    do { print(try await Translate.offline("The network is available.")) } catch { print(error) }
+  }
+}
