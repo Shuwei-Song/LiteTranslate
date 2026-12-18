@@ -13,8 +13,13 @@ cp Info.plist "$app/Contents/"
 cp Resources/* "$app/Contents/Resources/"
 binary="$app/Contents/MacOS/LiteTranslate"
 swiftc -target arm64-apple-macos15.0 -Osize -whole-module-optimization Sources/*.swift -o "$binary"
-codesign --force --sign "${LITETRANSLATE_SIGN_IDENTITY:--}" "$app"
+identity=${LITETRANSLATE_SIGN_IDENTITY:-$(git config --local --get litetranslate.signingidentity 2>/dev/null || true)}
+codesign --force --timestamp=none --sign "${identity:--}" "$app"
 codesign --verify --strict "$app"
+if [[ ${1:-} == candidate ]]; then
+  codesign -d -r- "$app"
+  exit 0
+fi
 ./check-update.sh /Applications/LiteTranslate.app "$app"
 mkdir -p dist
 ditto -c -k --keepParent "$app" .build/LiteTranslate.zip
