@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>io.github.shuwei-song.LiteTranslate</string>
+<key>CFBundleName</key><string>LiteTranslate</string>
+<key>CFBundleDisplayName</key><string>轻译</string>
+<key>CFBundleExecutable</key><string>LiteTranslate</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSMinimumSystemVersion</key><string>15.0</string>
+<key>LSUIElement</key><true/>
+<key>NSHumanReadableCopyright</key><string>轻译 · LiteTranslate</string>
+</dict></plist>
