@@ -13,9 +13,11 @@ cd LiteTranslate
 open dist
 ```
 
-将 LiteTranslate.app 拖到“应用程序”，再从那里打开。更新前先从菜单栏退出轻译，在仓库内运行 `git pull --ff-only && ./build.sh`，替换旧应用。
+首次安装时将 LiteTranslate.app 拖到“应用程序”，再从那里打开。在另一台 Apple Silicon Mac 上可以直接传输 dist/LiteTranslate.zip 并解压安装，无需编译工具。应用未经 Apple 公证。若系统阻止打开，优先在目标机器上从源码构建。
 
-在另一台 Apple Silicon Mac 上可以直接传输 dist/LiteTranslate.zip 并解压安装，无需编译工具。构建使用本地 ad hoc 签名，未经 Apple 公证。若系统阻止打开，优先在目标机器上从源码构建。更新后可能需要重新授权辅助功能和钥匙串。
+更新时先运行 `git pull --ff-only && ./build.sh`。脚本检查候选应用能否满足已安装版本的签名要求。检查失败时只保留测试构建，不发布新版到 dist，不要手动覆盖已安装应用。跨设备更新需在目标机运行 `./check-update.sh /Applications/LiteTranslate.app /路径/LiteTranslate.app`。只在检查通过后退出并替换应用。
+
+未指定签名时使用 ad hoc 签名，代码变动通常会改变身份。可通过环境变量 `LITETRANSLATE_SIGN_IDENTITY` 指定钥匙串中的 Apple Development 或 Developer ID Application 签名身份，后续持续使用同一身份。从临时签名切换到证书签名也会改变身份。签名检查无法代替系统权限判断。
 
 ## 首次使用
 

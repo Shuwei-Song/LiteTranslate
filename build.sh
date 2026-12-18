@@ -7,13 +7,22 @@ if [[ ${1:-} == test ]]; then
   shift
   exec .build/tests "$@"
 fi
-app=dist/LiteTranslate.app
+app=.build/LiteTranslate.app
 mkdir -p "$app/Contents/"{MacOS,Resources}
 cp Info.plist "$app/Contents/"
 cp Resources/* "$app/Contents/Resources/"
 binary="$app/Contents/MacOS/LiteTranslate"
 swiftc -target arm64-apple-macos15.0 -Osize -whole-module-optimization Sources/*.swift -o "$binary"
-codesign --force --sign - "$app"
+codesign --force --sign "${LITETRANSLATE_SIGN_IDENTITY:--}" "$app"
 codesign --verify --strict "$app"
-ditto -c -k --keepParent "$app" dist/LiteTranslate.zip
+./check-update.sh /Applications/LiteTranslate.app "$app"
+mkdir -p dist
+ditto -c -k --keepParent "$app" .build/LiteTranslate.zip
+mv .build/LiteTranslate.zip dist/
+if [[ -e dist/LiteTranslate.app ]]; then
+  old=$(mktemp -d .build/previous.XXXXXX)
+  mv dist/LiteTranslate.app "$old/"
+fi
+mv "$app" dist/
+app=dist/LiteTranslate.app
 du -sh "$app" dist/LiteTranslate.zip
