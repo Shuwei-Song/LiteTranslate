@@ -6,6 +6,11 @@ final class TopView: NSView { override var isFlipped: Bool { true } }
   let panel = NSPanel(
     contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered,
     defer: false)
+  static let sizes = [15, 18, 20, 22]
+  var fontSize: Int {
+    let saved = UserDefaults.standard.integer(forKey: "translationFontSize")
+    return Self.sizes.contains(saved) ? saved : 18
+  }
   var card = ResultCard(text: "", source: "")
   var player: AVAudioPlayer?
   var speech: AVSpeechSynthesizer?
@@ -31,6 +36,7 @@ final class TopView: NSView { override var isFlipped: Bool { true } }
   }
   func show(_ value: ResultCard, at p: NSPoint) {
     card = value
+    let body = CGFloat(fontSize)
     let screen = (NSScreen.screens.first { $0.frame.contains(p) } ?? NSScreen.main!)
     let area = screen.visibleFrame.insetBy(dx: 8, dy: 8)
     let width = min(
@@ -38,7 +44,7 @@ final class TopView: NSView { override var isFlipped: Bool { true } }
       max(
         value.word.isEmpty ? 188 : 278,
         ceil(
-          (value.text as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 15)])
+          (value.text as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: body)])
             .width) + 42))
     let doc = TopView()
     var y: CGFloat = 0
@@ -51,22 +57,22 @@ final class TopView: NSView { override var isFlipped: Bool { true } }
       label.textColor = color
       let w = width - 34 - reserve
       let h =
-        ceil(label.cell!.cellSize(forBounds: NSRect(x: 0, y: 0, width: w, height: 10000)).height)
+        ceil(label.cell!.cellSize(forBounds: NSRect(x: 0, y: 0, width: w, height: 100000)).height)
         + 3
       label.frame = NSRect(x: 14, y: y, width: w, height: h)
       doc.addSubview(label)
       y += h + 3
     }
     if value.word.isEmpty {
-      line(value.text, 15)
+      line(value.text, body)
     } else {
-      line(value.word, 19, true)
+      line(value.word, body + 4, true)
       let variants = Set(value.senses.map(\.ipa))
       var seen = Set<String>()
       for (index, row) in value.senses.enumerated() {
         if seen.insert(row.ipa).inserted {
           let top = y
-          line(row.ipa.isEmpty ? "美式" : "美  " + row.ipa, 14, false, .secondaryLabelColor, 40)
+          line(row.ipa.isEmpty ? "美式" : "美  " + row.ipa, body - 1, false, .secondaryLabelColor, 40)
           if !row.audio.isEmpty || variants.count == 1 {
             let play = NSButton(
               image: NSImage(
@@ -80,10 +86,10 @@ final class TopView: NSView { override var isFlipped: Bool { true } }
             doc.addSubview(play)
           }
         }
-        line(row.label, 15)
+        line(row.label, body)
       }
       if value.text.components(separatedBy: "\n").count > value.senses.count {
-        line(value.text.components(separatedBy: "\n").last!, 14, false, .secondaryLabelColor)
+        line(value.text.components(separatedBy: "\n").last!, body)
       }
     }
     doc.frame.size = NSSize(width: width, height: y)

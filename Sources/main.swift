@@ -156,8 +156,20 @@ import ServiceManagement
     if sub.items.isEmpty { sub.addItem(withTitle: "无", action: nil, keyEquivalent: "") }
     item("已排除的应用", nil).submenu = sub
     menu.addItem(.separator())
+    let sizes = NSMenu()
+    for size in Popup.sizes {
+      let option = sizes.addItem(
+        withTitle: "\(size) pt", action: #selector(changeSize(_:)), keyEquivalent: "")
+      option.tag = size
+      option.target = self
+      option.state = popup.fontSize == size ? .on : .off
+    }
+    item("译文字号", nil).submenu = sizes
     item("设置…", #selector(configure)).keyEquivalent = ","
     item("退出轻译", #selector(quit)).keyEquivalent = "q"
+  }
+  @objc func changeSize(_ item: NSMenuItem) {
+    prefs.set(item.tag, forKey: "translationFontSize")
   }
   @objc func exclude(_ item: NSMenuItem) {
     if let app = item.representedObject as? NSRunningApplication, let id = app.bundleIdentifier {
