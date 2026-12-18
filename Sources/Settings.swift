@@ -37,6 +37,8 @@ import ServiceManagement
   override init() {
     super.init()
     window.title = "轻译设置"
+    window.subtitle =
+      Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     window.isReleasedWhenClosed = false
     window.center()
     func put(_ v: NSView, _ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat = 26) {
@@ -89,7 +91,8 @@ import ServiceManagement
     key.stringValue = ""
     key.placeholderString = "Azure API Key（留空保留原密钥）"
     offline.state = UserDefaults.standard.bool(forKey: "offline") ? .on : .off
-    info.stringValue = message.isEmpty
+    info.stringValue =
+      message.isEmpty
       ? (AXIsProcessTrusted() ? "辅助功能已允许。密钥保存在本机钥匙串中。" : "在「隐私与安全性 → 辅助功能」允许轻译后，重新启动应用。")
       : message
     window.makeKeyAndOrderFront(nil)
