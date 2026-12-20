@@ -74,6 +74,9 @@ struct Selection {
 
   init?(_ raw: String) {
     guard !raw.isEmpty, raw.count <= 5000 else { return nil }
+    if raw.contains(where: { $0.isASCII && $0.isLetter }),
+      raw.range(of: #"\p{Unified_Ideograph}"#, options: .regularExpression) != nil
+    { return nil }
     var source = Self.clean(raw)
     guard !source.contains("⟦") else { return nil }
     var saved = [String]()

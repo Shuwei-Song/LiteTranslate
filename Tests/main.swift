@@ -2,7 +2,11 @@ import Foundation
 
 func testText() throws {
   precondition(Selection("這是一段中文文章") == nil)
-  precondition(Selection("abc一二三四五六七") != nil)
+  precondition(Selection("abc一二三四五六七") == nil)
+  precondition(Selection("English sentence中") == nil)
+  precondition(Selection("軟體記憶體網路\nA") == nil)
+  precondition(Selection("軟體記憶體網路 https://example.org") == nil)
+  precondition(Selection("English，123。") != nil)
   precondition(Selection("ab一二三四五六七八") == nil)
   precondition(Selection(String(repeating: "a ", count: 2501)) == nil)
   precondition(Selection("https://example.com/hello") == nil)
